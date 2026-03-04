@@ -1,5 +1,5 @@
 /**
- * @author User
+ * @author Sarower Jahan Rafin
  * @since 2026-03-03
  */
 
@@ -11,40 +11,48 @@ import net.therap.service.LogFileReader;
 import net.therap.service.SummaryGenerator;
 import net.therap.view.SummaryFormatter;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
-/**
- * Controller that coordinates the log parsing process.
- * Acts as the bridge between the model, view, and service layers following MVC pattern.
- */
 public class LogParserController {
+
+    private static final String SORT_FLAG = "--sort";
 
     private LogFileReader logFileReader;
     private SummaryGenerator summaryGenerator;
     private SummaryFormatter summaryFormatter;
 
-    /**
-     * Constructor - initializes all components
-     */
     public LogParserController() {
         this.logFileReader = new LogFileReader();
         this.summaryGenerator = new SummaryGenerator();
         this.summaryFormatter = new SummaryFormatter();
     }
 
-    /**
-     * Processes a log file and displays the results
-     *
-     * @param filePath    the path to the log file
-     * @param sortByCount whether to sort results by request count
-     */
-    public void processLogFile(String filePath, boolean sortByCount) {
-        if (!validateFilePath(filePath)) {
-            return;
+
+    public void parseAndProcess(String[] args) {
+        try {
+            String filePath = sanitizeFilePath(extractFilePath(args));
+            validateFilePathOrThrow(filePath);
+
+            boolean sortOption = parseSortOption(args);
+
+            processLogFile(filePath, sortOption);
+        } catch (IllegalArgumentException e) {
+            summaryFormatter.displayError(e.getMessage());
+            displayUsage();
+        } catch (Exception e) {
+            summaryFormatter.displayError("An unexpected error occurred: " + e.getMessage());
         }
+    }
+
+    public void processLogFile(String filePath, boolean sortOption) {
 
         try {
+
             List<LogEntry> logEntries = readLogEntries(filePath);
 
             if (logEntries.isEmpty()) {
@@ -52,74 +60,153 @@ public class LogParserController {
                 return;
             }
 
-            List<HourlySummary> summaries = generateSummaries(logEntries, sortByCount);
-            displayResults(summaries);
+            List<HourlySummary> summaries = generateSummaries(logEntries, false);
+            applySorting(summaries, sortOption);
+
+            List<String[]> rows = buildDisplayRows(summaries);
+            summaryFormatter.displaySummaries(rows);
 
         } catch (IOException e) {
             summaryFormatter.displayError("Failed to read log file: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+
+            summaryFormatter.displayError(e.getMessage());
+            displayUsage();
         } catch (Exception e) {
             summaryFormatter.displayError("An unexpected error occurred: " + e.getMessage());
         }
     }
 
-    /**
-     * Validates the file path
-     *
-     * @param filePath the file path to validate
-     * @return true if valid, false otherwise
-     */
-    private boolean validateFilePath(String filePath) {
-        if (filePath == null || filePath.trim().isEmpty()) {
-            summaryFormatter.displayError("File path cannot be empty.");
-            summaryFormatter.displayUsage();
-            return false;
-        }
-
-        if (!logFileReader.isFileReadable(filePath)) {
-            summaryFormatter.displayError("Cannot read file: " + filePath);
-            summaryFormatter.displayError("Please check if the file exists and you have read permissions.");
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Reads log entries from the specified file
-     *
-     * @param filePath the path to the log file
-     * @return a list of LogEntry objects
-     * @throws IOException if there's an error reading the file
-     */
     private List<LogEntry> readLogEntries(String filePath) throws IOException {
         return logFileReader.readLogFile(filePath);
     }
 
-    /**
-     * Generates hourly summaries from log entries
-     *
-     * @param logEntries  the list of log entries
-     * @param sortByCount whether to sort by request count
-     * @return a list of HourlySummary objects
-     */
     private List<HourlySummary> generateSummaries(List<LogEntry> logEntries, boolean sortByCount) {
         return summaryGenerator.generateSummaries(logEntries, sortByCount);
     }
 
-    /**
-     * Displays the summaries using the formatter
-     *
-     * @param summaries the list of summaries to display
-     */
-    private void displayResults(List<HourlySummary> summaries) {
-        summaryFormatter.displaySummaries(summaries);
+    private List<String[]> buildDisplayRows(List<HourlySummary> summaries) {
+        List<String[]> rows = new java.util.ArrayList<>();
+        for (HourlySummary summary : summaries) {
+            if (summary.getTotalCount() > 0) {
+                rows.add(new String[] {
+                        formatTimeRange(summary.getHour()),
+                        summary.getGetCount() + "/" + summary.getPostCount(),
+                        String.valueOf(summary.getUniqueUriCount()),
+                        summary.getTotalResponseTime() + "ms"
+                });
+            }
+        }
+        return rows;
     }
 
-    /**
-     * Displays usage information
-     */
+    private String formatTimeRange(int hour) {
+        int nextHour = (hour + 1) % 24;
+        return formatHour(hour) + " - " + formatHour(nextHour);
+    }
+
+    private String formatHour(int hour) {
+        int displayHour = hour % 12;
+        if (displayHour == 0) {
+            displayHour = 12;
+        }
+        String period = hour < 12 ? "am" : "pm";
+        return String.format("%d.00 %s", displayHour, period);
+    }
+
+    private void applySorting(List<HourlySummary> summaries, boolean option) {
+        if (!option) {
+            return;
+        }
+
+        summaries.sort((b, a) -> {
+            int cmp = Integer.compare(b.getTotalCount(), a.getTotalCount());
+            if (cmp != 0)
+                return cmp;
+            cmp = Integer.compare(b.getGetCount(), a.getGetCount());
+            if (cmp != 0)
+                return cmp;
+            return Integer.compare(b.getPostCount(), a.getPostCount());
+        });
+    }
+
     public void displayUsage() {
         summaryFormatter.displayUsage();
     }
-}
 
+    private String extractFilePath(String[] args) {
+        if (args == null || args.length == 0) {
+            throw new IllegalArgumentException("No file path provided.");
+        }
+        return args[0];
+    }
+
+    private String sanitizeFilePath(String raw) {
+        if (raw == null) {
+            throw new IllegalArgumentException("File path argument is missing.");
+        }
+        String s = raw.trim();
+        // disallow accidental flag as file argument
+        if (s.startsWith("-")) {
+            throw new IllegalArgumentException("First argument appears to be a flag, expected a file path.");
+        }
+        if (s.isEmpty()) {
+            throw new IllegalArgumentException("File path cannot be empty.");
+        }
+        return s;
+    }
+
+    private boolean parseSortOption(String[] args) {
+        if (args == null || args.length < 2 ) {
+            return false;
+        }
+
+        if(args.length == 2 && SORT_FLAG.equals(args[1])) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private void validateFilePathOrThrow(String filePath) {
+        if (filePath == null || filePath.trim().isEmpty()) {
+            throw new IllegalArgumentException("File path cannot be empty.");
+        }
+
+        Path p = Paths.get(filePath);
+        if (!Files.exists(p) || !Files.isRegularFile(p) || !Files.isReadable(p)) {
+            throw new IllegalArgumentException("Cannot read file: " + filePath
+                    + "\nPlease check if the file exists and you have read permissions.");
+        }
+
+        try {
+            long size = Files.size(p);
+            if (size == 0L) {
+                throw new IllegalArgumentException("File is empty: " + filePath);
+            }
+
+            boolean looksLikeLog = filePath.toLowerCase().endsWith(".log");
+            if (!looksLikeLog) {
+                try (BufferedReader r = Files.newBufferedReader(p)) {
+                    String line;
+                    int checked = 0;
+                    while ((line = r.readLine()) != null && checked < 50) {
+                        checked++;
+                        if (line.contains("PROFILER") || line.contains("GET ") || line.contains("POST ")
+                                || line.matches(".*\\d{4}-\\d{2}-\\d{2}.*")) {
+                            looksLikeLog = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!looksLikeLog) {
+                throw new IllegalArgumentException("The file does not appear to be a log file: " + filePath);
+            }
+
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Failed to inspect file: " + e.getMessage());
+        }
+    }
+}

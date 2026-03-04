@@ -9,7 +9,7 @@ if ! command -v java &> /dev/null; then
 fi
 
 # Check if compiled classes exist
-if [ ! -d "out" ] || [ ! -f "out/net/therap/LogParserApplication.class" ]; then
+if [ ! -d "out" ] || [ ! -f "out/net/therap/LogParser.class" ]; then
     echo "Error: Application not compiled. Please run ./compile.sh first."
     exit 1
 fi
@@ -24,5 +24,5 @@ if [ $# -eq 0 ]; then
 fi
 
 # Run the application
-java -cp out net.therap.LogParserApplication "$@"
+java -cp out net.therap.LogParser "$@"
 

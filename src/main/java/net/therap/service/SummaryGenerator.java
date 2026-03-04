@@ -1,5 +1,5 @@
 /**
- * @author User
+ * @author Sarower Jahan Rafin
  * @since 2026-03-03
  */
 
@@ -12,21 +12,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Generates hourly summaries from parsed log entries.
- * Aggregates data by hour and optionally sorts the results.
- */
+
 public class SummaryGenerator {
 
     private static final int HOURS_IN_DAY = 24;
 
-    /**
-     * Generates hourly summaries from a list of log entries.
-     *
-     * @param logEntries the list of log entries to process
-     * @param sortByCount whether to sort the summaries by total request count
-     * @return a list of HourlySummary objects
-     */
+
     public List<HourlySummary> generateSummaries(List<LogEntry> logEntries, boolean sortByCount) {
         List<HourlySummary> summaries = initializeSummaries();
 
@@ -51,11 +42,7 @@ public class SummaryGenerator {
         return summaries;
     }
 
-    /**
-     * Initializes a list of HourlySummary objects for all 24 hours
-     *
-     * @return a list of initialized HourlySummary objects
-     */
+
     private List<HourlySummary> initializeSummaries() {
         List<HourlySummary> summaries = new ArrayList<>();
 
@@ -66,12 +53,7 @@ public class SummaryGenerator {
         return summaries;
     }
 
-    /**
-     * Filters out hours with no activity
-     *
-     * @param summaries the list of summaries to filter
-     * @return a filtered list containing only hours with activity
-     */
+
     public List<HourlySummary> filterEmptyHours(List<HourlySummary> summaries) {
         List<HourlySummary> filtered = new ArrayList<>();
 

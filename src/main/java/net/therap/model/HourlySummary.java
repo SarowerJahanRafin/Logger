@@ -1,5 +1,5 @@
 /**
- * @author User
+ * @author Sarower Jahan Rafin
  * @since 2026-03-03
  */
 
@@ -8,10 +8,7 @@ package net.therap.model;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Represents a summary of log data for a single hour.
- * Contains GET/POST counts, unique URI count, and total response time.
- */
+
 public class HourlySummary implements Comparable<HourlySummary> {
 
     private int hour;
@@ -20,11 +17,7 @@ public class HourlySummary implements Comparable<HourlySummary> {
     private Set<String> uniqueUris;
     private long totalResponseTime;
 
-    /**
-     * Constructor
-     *
-     * @param hour the hour of the day (0-23)
-     */
+
     public HourlySummary(int hour) {
         this.hour = hour;
         this.getCount = 0;
@@ -33,43 +26,23 @@ public class HourlySummary implements Comparable<HourlySummary> {
         this.totalResponseTime = 0;
     }
 
-    /**
-     * Increments the GET request count
-     */
+
     public void incrementGetCount() {
         this.getCount++;
     }
 
-    /**
-     * Increments the POST request count
-     */
     public void incrementPostCount() {
         this.postCount++;
     }
 
-    /**
-     * Adds a URI to the set of unique URIs
-     *
-     * @param uri the URI to add
-     */
     public void addUri(String uri) {
         this.uniqueUris.add(uri);
     }
 
-    /**
-     * Adds response time to the total
-     *
-     * @param responseTime the response time in milliseconds
-     */
     public void addResponseTime(long responseTime) {
         this.totalResponseTime += responseTime;
     }
 
-    /**
-     * Gets the total count of GET and POST requests
-     *
-     * @return the total request count
-     */
     public int getTotalCount() {
         return this.getCount + this.postCount;
     }
@@ -120,7 +93,7 @@ public class HourlySummary implements Comparable<HourlySummary> {
 
     @Override
     public int compareTo(HourlySummary other) {
-        return Integer.compare(other.getTotalCount(), this.getTotalCount());
+        return Integer.compare(this.getTotalCount(), other.getTotalCount());
     }
 
     @Override

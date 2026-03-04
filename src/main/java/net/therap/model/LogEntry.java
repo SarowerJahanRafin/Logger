@@ -2,11 +2,7 @@ package net.therap.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Represents a single log entry parsed from the log file.
- * Contains information about the URI, HTTP method, response time, and
- * timestamp.
- */
+
 public class LogEntry {
 
     private LocalDateTime timestamp;
@@ -14,20 +10,11 @@ public class LogEntry {
     private String httpMethod;
     private int responseTimeMs;
 
-    /**
-     * Default constructor
-     */
+
     public LogEntry() {
     }
 
-    /**
-     * Parameterized constructor
-     *
-     * @param timestamp      the timestamp of the log entry
-     * @param uri            the URI accessed
-     * @param httpMethod     the HTTP method (GET or POST)
-     * @param responseTimeMs the response time in milliseconds
-     */
+
     public LogEntry(LocalDateTime timestamp, String uri, String httpMethod, int responseTimeMs) {
         this.timestamp = timestamp;
         this.uri = uri;

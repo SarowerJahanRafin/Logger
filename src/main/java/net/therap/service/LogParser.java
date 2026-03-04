@@ -1,5 +1,5 @@
 /**
- * @author User
+ * @author Sarower Jahan Rafin
  * @since 2026-03-03
  */
 
@@ -12,10 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Parses individual log lines to extract relevant information.
- * Uses regular expressions to identify PROFILER entries and extract data.
- */
+
 public class LogParser {
 
     private static final String TIMESTAMP_PATTERN = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2},\\d{3}";
@@ -73,12 +70,7 @@ public class LogParser {
         }
     }
 
-    /**
-     * Checks if a line contains PROFILER information
-     *
-     * @param line the log line to check
-     * @return true if the line contains PROFILER information, false otherwise
-     */
+
     public boolean isProfilerLine(String line) {
         return line != null && line.contains("PROFILER");
     }

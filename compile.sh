@@ -20,7 +20,7 @@ mkdir -p out
 
 # Compile the application
 javac -d out -sourcepath src/main/java \
-    src/main/java/net/therap/LogParserApplication.java \
+    src/main/java/LogParser.java \
     src/main/java/net/therap/model/*.java \
     src/main/java/net/therap/service/*.java \
     src/main/java/net/therap/view/*.java \
@@ -36,8 +36,8 @@ if [ $? -eq 0 ]; then
     echo "  ./run.sh log-parser-sample-file.log --sort"
     echo ""
     echo "Or manually:"
-    echo "  java -cp out net.therap.LogParserApplication log-parser-sample-file.log"
-    echo "  java -cp out net.therap.LogParserApplication log-parser-sample-file.log --sort"
+    echo "  java -cp out net.therap.LogParser log-parser-sample-file.log"
+    echo "  java -cp out net.therap.LogParser log-parser-sample-file.log --sort"
 else
     echo ""
     echo "Compilation failed! Please check the error messages above."

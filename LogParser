@@ -1,0 +1,6 @@
+#!/bin/bash
+# Wrapper script for LogParser application
+# Usage: ./LogParser <filename> [--sort]
+
+cd "$(dirname "$0")"
+java -cp out net.therap.LogParser "$@"
